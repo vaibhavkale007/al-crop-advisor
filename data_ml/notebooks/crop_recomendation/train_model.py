@@ -5,12 +5,12 @@ import joblib
 from sklearn.preprocessing import LabelEncoder
 
 # Load the separate training and testing datasets
-train_df = pd.read_csv("crop_data/train.csv")
-test_df = pd.read_csv("crop_data/test.csv")
+train_df = pd.read_csv("../../datasets/crop_recommendation/train.csv")
+test_df = pd.read_csv("../../datasets/crop_recommendation/test.csv")
 
 # Load the ORIGINAL full dataset to get the original crop names
 # This is a one-off action to get the list of unique crop names
-original_df = pd.read_csv("crop_data/Crop_recommendation.csv")
+original_df = pd.read_csv("../../datasets/crop_recommendation/Crop_recommendation.csv")
 original_crop_names = sorted(original_df['label'].unique())
 
 # Separate features (X) and target (y) for both datasets

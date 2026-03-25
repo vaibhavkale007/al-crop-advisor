@@ -4,6 +4,7 @@ import requests
 
 from flask import Flask, request, jsonify, send_from_directory
 import joblib
+from flask_cors import CORS
 import pandas as pd
 import numpy as np
 import os
@@ -16,6 +17,8 @@ import torch.nn as nn
 import json
 
 app = Flask(__name__)
+CORS(app)
+
 
 def load_model():
     model_path = os.path.join(os.path.dirname(__file__), '../data_ml/models/crop_recommendation/crop_recommendation_model.pkl')

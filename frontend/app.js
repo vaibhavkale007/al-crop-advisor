@@ -155,10 +155,10 @@ function setupDiseaseDetection() {
       loadingSpinner.classList.remove('hidden');
       const formData = new FormData();
       formData.append('image', file);
-      fetch('/api/disease', {
-        method: 'POST',
-        body: formData
-      })
+      fetch('http://127.0.0.1:5000/api/disease', {
+    method: 'POST',
+    body: formData
+})
       .then(response => response.json())
       .then(data => {
         loadingSpinner.classList.add('hidden');
@@ -406,7 +406,7 @@ function handleCropRecommendation(e) {
       humidity: formData.humidity,
       rainfall: formData.rainfall
     };
-    fetch('/api/recommend', {
+    fetch('http://127.0.0.1:5000/api/recommend', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -546,7 +546,7 @@ function handleCitySelection(e) {
   console.log('City selected:', selectedCity);
   if (selectedCity) {
     // Fetch live weather data from backend
-    fetch(`/api/weather?city=${encodeURIComponent(selectedCity)}`)
+    fetch(`http://127.0.0.1:5000/api/weather?city=${encodeURIComponent(selectedCity)}`)
       .then(response => response.json())
       .then(weatherData => {
         if (weatherData.error) {
@@ -555,7 +555,59 @@ function handleCitySelection(e) {
           return;
         }
         // Pass backend data to display and chart functions
-        displayWeatherData(weatherData);
+       function displayWeatherData(data) {
+  console.log('Displaying weather data for:', data.city);
+
+  const weatherContent = document.getElementById('weatherContent');
+  const currentWeather = document.getElementById('currentWeather');
+
+  if (!weatherContent || !currentWeather) {
+    console.error('Weather elements not found');
+    return;
+  }
+
+  // FIX: create weatherIcon variable
+  const weatherIcon = getWeatherIcon(data.current.weathercode);
+
+  const humidity = (typeof data.humidity !== 'undefined' && data.humidity !== null)
+    ? data.humidity
+    : 'N/A';
+
+  const minTemp = data.daily?.temperature_2m_min?.[0] ?? 'N/A';
+  const maxTemp = data.daily?.temperature_2m_max?.[0] ?? 'N/A';
+
+  currentWeather.innerHTML = `
+    <div class="weather-header">
+      <div class="weather-city">${data.city}</div>
+      <div class="weather-icon">${weatherIcon}</div>
+    </div>
+
+    <div class="weather-stats">
+      <div class="weather-stat">
+        <div class="weather-value">${maxTemp}°C</div>
+        <div class="weather-label">Max Temp</div>
+      </div>
+
+      <div class="weather-stat">
+        <div class="weather-value">${minTemp}°C</div>
+        <div class="weather-label">Min Temp</div>
+      </div>
+
+      <div class="weather-stat">
+        <div class="weather-value">${humidity}%</div>
+        <div class="weather-label">Humidity</div>
+      </div>
+
+      <div class="weather-stat">
+        <div class="weather-value">${data.rainfall ?? 'N/A'} mm</div>
+        <div class="weather-label">Rainfall</div>
+      </div>
+    </div>
+  `;
+
+  weatherContent.classList.remove('hidden');
+  console.log('Weather data displayed successfully');
+}
         setTimeout(() => createWeatherChart(weatherData), 100);
         generateWeatherAdvisories(weatherData);
       })
@@ -575,8 +627,7 @@ function displayWeatherData(data) {
     return;
   }
   // Use backend data structure
-  const iconCode = data.current && data.current.weathercode !== undefined ? data.current.weathercode : null;
-  const weatherIcon = getWeatherIcon(iconCode);
+  
   const temp = data.current && data.current.temperature ? data.current.temperature : 'N/A';
   // Use backend-provided humidity (average for today)
   const humidity = (typeof data.humidity !== 'undefined' && data.humidity !== null) ? data.humidity : (data.current && data.current.relative_humidity ? data.current.relative_humidity : 'N/A');
@@ -704,7 +755,9 @@ function generateWeatherAdvisories(weatherData) {
     });
   }
 
-  if (weatherData.temp_max > 35) {
+  const maxTemp = weatherData.daily?.temperature_2m_max?.[0];
+
+if (maxTemp > 35) {
     advisories.push({
       icon: 'fas fa-thermometer-three-quarters',
       title: 'High Temperature Warning',
@@ -1238,19 +1291,42 @@ function checkOfflineStatus() {
   updateOnlineStatus();
 }
 
+// Language Translations
+const translations = {
+  en: {
+    recommendBtn: "Get Crop Recommendation",
+    uploadLeaf: "Upload Leaf Image",
+    detectDisease: "Detect Disease"
+  },
+  hi: {
+    recommendBtn: "फसल सिफारिश प्राप्त करें",
+    uploadLeaf: "पत्ती की छवि अपलोड करें",
+    detectDisease: "रोग पहचानें"
+  },
+  mr: {
+    recommendBtn: "पीक शिफारस मिळवा",
+    uploadLeaf: "पानाचा फोटो अपलोड करा",
+    detectDisease: "रोग ओळखा"
+  }
+};
+
 // Language Selector
-const languageSelector = document.getElementById('languageSelector');
+const languageSelector = document.getElementById("languageSelector");
+
 if (languageSelector) {
-  languageSelector.addEventListener('change', (e) => {
-    const selectedLanguage = e.target.value;
-    console.log(`Language changed to: ${selectedLanguage}`);
-    
-    if (selectedLanguage !== 'en') {
-      alert('Language switching feature would be implemented here for production use.');
-    }
+  languageSelector.addEventListener("change", function () {
+    const lang = this.value;
+
+    document.getElementById("recommendBtn").innerText =
+      translations[lang].recommendBtn;
+
+    document.getElementById("uploadText").innerText =
+      translations[lang].uploadLeaf;
+
+    document.getElementById("detectBtn").innerText =
+      translations[lang].detectDisease;
   });
 }
-
 // Export functions for global use
 window.navigateToSection = navigateToSection;
 window.showCropDetails = showCropDetails;
